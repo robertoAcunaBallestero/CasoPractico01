@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Fragmento 1: Agregar Reunión -->
+<section th:fragment="agregar" xmlns:th="http://www.thymeleaf.org">
+    <div class="action-bar d-flex align-items-center justify-content-between">
+        <div>
+            <h5 class="mb-0 fw-semibold" style="color:#1e293b;">
+                <i class="fa-solid fa-calendar-check me-2" style="color:#4f46e5;"></i>Gestión de Reuniones
+            </h5>
+            <p class="mb-0 text-muted" style="font-size:0.82rem;">Administra las reuniones programadas</p>
+        </div>
+        <button type="button" class="btn btn-primary"
+                data-bs-toggle="modal" data-bs-target="#agregarReunionModal">
+            <i class="fa-solid fa-plus me-1"></i> Nueva Reunión
+        </button>
+    </div>
+
+    <!-- Modal Agregar Reunión -->
+    <div class="modal fade" id="agregarReunionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #4f46e5, #3730a3);">
+                    <h5 class="modal-title text-white">
+                        <i class="fa-solid fa-calendar-check me-2"></i>Nueva Reunión
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/reunion/guardar}" th:object="${reunion}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Título</label>
+                            <input type="text" th:field="*{titulo}" class="form-control" placeholder="Ej: Reunión de seguimiento" required="true"/>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Fecha</label>
+                                <input type="date" th:field="*{fecha}" class="form-control" required="true"/>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Hora</label>
+                                <input type="text" th:field="*{hora}" class="form-control" placeholder="09:00" required="true"/>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Sala</label>
+                            <select class="form-select" th:field="*{salaId}" required="true">
+                                <option value="">-- Seleccione una sala --</option>
+                                <option th:each="s : ${salas}" th:value="${s.id}" th:text="${s.nombre}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark me-1"></i>Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento 2: Listado de Reuniones -->
+<section th:fragment="listado" xmlns:th="http://www.thymeleaf.org">
+    <div class="container-fluid px-4 py-3">
+        <div class="row g-4">
+
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div th:if="${reuniones != null and !reuniones.empty}">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Título</th>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Sala</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="r : ${reuniones}">
+                                        <td class="text-muted">[[${r.id}]]</td>
+                                        <td class="fw-500">
+                                            <i class="fa-solid fa-calendar-check me-2" style="color:#4f46e5; opacity:0.6;"></i>
+                                            [[${r.titulo}]]
+                                        </td>
+                                        <td>
+                                            <span class="badge" style="background:#f0fdf4; color:#166534; border-radius:6px; padding:0.3rem 0.7rem; font-size:0.82rem;">
+                                                <i class="fa-solid fa-calendar me-1"></i>[[${r.fecha}]]
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" style="background:#eff6ff; color:#1d4ed8; border-radius:6px; padding:0.3rem 0.7rem; font-size:0.82rem;">
+                                                <i class="fa-solid fa-clock me-1"></i>[[${r.hora}]]
+                                            </span>
+                                        </td>
+                                        <td>[[${@reunionService.nombreSala(r.salaId)}]]</td>
+                                        <td class="text-end">
+                                            <a th:href="@{/reunion/modificar/}+${r.id}" class="btn btn-warning btn-sm me-1">
+                                                <i class="fas fa-pencil-alt"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger btn-sm"
+                                                    data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                    th:data-bs-id="${r.id}"
+                                                    th:data-bs-descripcion="${r.titulo}">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${reuniones == null or reuniones.empty}">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            <p class="fw-500 mb-1">No hay reuniones registradas</p>
+                            <p class="small">Haz clic en "Nueva Reunión" para agendar una.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3>Total Reuniones</h3>
+                            <div class="stat-number" th:text="${reuniones != null ? reuniones.size() : 0}">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento 3: Editar Reunión -->
+<section th:fragment="editar" xmlns:th="http://www.thymeleaf.org">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <form method="POST" th:action="@{/reunion/actualizar}" th:object="${reunion}">
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <div class="edit-toolbar">
+                        <a th:href="@{/reunion/listado}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i> Regresar
+                        </a>
+                        <span class="fw-semibold ms-2" style="color:#1e293b;">Editar Reunión</span>
+                        <button type="submit" class="btn btn-success btn-sm ms-auto">
+                            <i class="fas fa-check me-1"></i> Guardar cambios
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-calendar-check me-2" style="color:#4f46e5;"></i>Datos de la Reunión
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label">Título</label>
+                                <input type="text" class="form-control" th:field="*{titulo}" required="true"/>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="date" class="form-control" th:field="*{fecha}" required="true"/>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Hora</label>
+                                    <input type="text" class="form-control" th:field="*{hora}" required="true"/>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sala</label>
+                                <select class="form-select" th:field="*{salaId}" required="true">
+                                    <option value="">-- Seleccione --</option>
+                                    <option th:each="s : ${salas}" th:value="${s.id}" th:text="${s.nombre}"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento 4: Confirmar eliminar Reunión -->
+<section th:fragment="confirmarEliminar" xmlns:th="http://www.thymeleaf.org">
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/reunion/eliminar}" method="post">
+                    <input type="hidden" name="id" id="modalId"/>
+                    <div class="modal-header" style="background:#fff7ed; border-bottom:1px solid #fed7aa;">
+                        <h5 class="modal-title" style="color:#c2410c;">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>Confirmar eliminación
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1">¿Deseas eliminar la reunión <strong><span id="modalDescripcion"></span></strong>?</p>
+                        <p class="small text-muted mb-0">Esta acción no se puede deshacer.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fa-solid fa-trash me-1"></i>Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body></html>

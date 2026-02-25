@@ -1,0 +1,9 @@
+com\example\service\SalaService.class
+com\example\domain\Sala.class
+com\example\controller\ReunionController.class
+com\example\domain\Reunion.class
+com\example\repository\SalaRepository.class
+com\example\repository\ReunionRepository.class
+com\example\BasicApplication.class
+com\example\controller\SalaController.class
+com\example\service\ReunionService.class
